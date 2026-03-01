@@ -25,12 +25,12 @@ public class KeyValueController {
     public void handleKeyValue(KeyValueMessage msg) {
         String kvString = msg.getKey() + ":" + msg.getValue();
 
+        // 2️⃣ Send to Kafka for redis_service
+        kafkaTemplate.send(TOPIC, kvString);
+
         // 1️⃣ Broadcast to all WebSocket clients
         simpMessagingTemplate.convertAndSend("/topic/kv-updates",
                 "Frontend received: " + kvString);
-
-        // 2️⃣ Send to Kafka for redis_service
-        kafkaTemplate.send(TOPIC, kvString);
 
         // 3️⃣ Print in frontend console
         System.out.println("Frontend received: " + kvString);
