@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Key-Value WebSocket Demo</title>
+    <!-- SockJS for WebSocket fallback -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.5.2/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+</head>
+
+<body>
+    <h1>Key-Value Input</h1>
+
+    <!-- Input form -->
+    <div>
+        Key: <input type="text" id="key" />
+        Value: <input type="text" id="value" />
+        <button onclick="sendKeyValue()">Submit</button>
+    </div>
+
+    <!-- Acknowledgement area -->
+    <div>
+        <h3>Acknowledgements:</h3>
+        <ul id="ackList"></ul>
+    </div>
+
+    <script>
+        let stompClient = null;
+
+        // 1. Connect to WebSocket
+        function connect() {
+            const socket = new SockJS('/ws'); // backend endpoint
+            stompClient = Stomp.over(socket);
+
+            stompClient.connect({}, function (frame) {
+                console.log('Connected: ' + frame);
+
+                // 2. Subscribe to /topic/ack for acknowledgements
+                stompClient.subscribe('/topic/ack', function (message) {
+                    showAck(message.body);
+                });
+            });
+        }
+
+        // 3. Send key-value pair to backend
+        function sendKeyValue() {
+            const key = document.getElementById('key').value;
+            const value = document.getElementById('value').value;
+
+            stompClient.send("/app/add", {}, JSON.stringify({ key: key, value: value }));
+        }
+
+        // 4. Show acknowledgement in frontend
+        function showAck(message) {
+            const ackList = document.getElementById('ackList');
+            const li = document.createElement('li');
+            li.textContent = message;
+            ackList.appendChild(li);
+        }
+
+        // Initialize WebSocket connection on page load
+        connect();
+    </script>
+</body>
+
+</html>
