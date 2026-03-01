@@ -51,6 +51,7 @@
             Key: <input type="text" id="kvKey">
             Value: <input type="text" id="kvValue">
             <button onclick="submitKeyValue()">Submit</button>
+            <button onclick="fetchAllKeys()">Fetch All Keys</button>
 
             <h4>Acknowledgements (broadcast from backend):</h4>
             <ul id="kvAckList"></ul>
@@ -58,7 +59,9 @@
     </div>
 
     <script>
+        // ------------------------
         // 1️⃣ WebSocket connection
+        // ------------------------
         let stompClient = null;
 
         function connect() {
@@ -75,7 +78,9 @@
 
         connect(); // initialize connection on page load
 
+        // ------------------------
         // 2️⃣ Submit key-value
+        // ------------------------
         function submitKeyValue() {
             const key = document.getElementById('kvKey').value;
             const value = document.getElementById('kvValue').value;
@@ -85,8 +90,8 @@
             // Send to backend WebSocket (/app/add)
             stompClient.send("/app/add", {}, JSON.stringify({
                 operation: "SET",
-                key: document.getElementById('kvKey').value,
-                value: document.getElementById('kvValue').value
+                key: key,
+                value: value
             }));
 
             // Clear input
@@ -94,7 +99,17 @@
             document.getElementById('kvValue').value = '';
         }
 
-        // 3️⃣ Display broadcast ACK in frontend
+        // ------------------------
+        // 3️⃣ Fetch all keys
+        // ------------------------
+        function fetchAllKeys() {
+            // Send request to backend to fetch all keys
+            stompClient.send("/app/fetchAll", {}, "");
+        }
+
+        // ------------------------
+        // 4️⃣ Display broadcast ACK in frontend
+        // ------------------------
         function showKVAck(message) {
             const ul = document.getElementById('kvAckList');
             const li = document.createElement('li');

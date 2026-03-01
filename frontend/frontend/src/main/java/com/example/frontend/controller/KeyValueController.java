@@ -44,4 +44,14 @@ public class KeyValueController {
             e.printStackTrace();
         }
     }
+
+    // ------------------------
+    // Fetch all keys from RedisService
+    // ------------------------
+    @MessageMapping("/fetchAll") // frontend sends to /app/fetchAll
+    public void fetchAllKeys() {
+        kafkaTemplate.send(TOPIC, "FETCH_ALL_KEYS");
+        System.out.println("Sent FETCH_ALL_KEYS request to RedisService");
+    }
+
 }
