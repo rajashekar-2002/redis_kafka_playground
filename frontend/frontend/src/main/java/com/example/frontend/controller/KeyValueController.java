@@ -1,21 +1,38 @@
 package com.example.frontend.controller;
 
 import com.example.frontend.dto.KeyValueMessage;
-import org.springframework.messaging.handler.annotation.MessageMapping;
-import org.springframework.messaging.handler.annotation.SendTo;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
+import org.springframework.messaging.handler.annotation.MessageMapping;
 
 @Controller
 public class KeyValueController {
 
-    // This method handles messages sent to /app/add
-    @MessageMapping("/add")
-    @SendTo("/topic/ack") // Sends message to all clients subscribed to /topic/ack
-    public String addKeyValue(KeyValueMessage message) {
-        // Print to backend console
-        System.out.println("Received Key: " + message.getKey() + ", Value: " + message.getValue());
+    @Autowired
+    private KafkaTemplate<String, String> kafkaTemplate;
 
-        // Return acknowledgement string to frontend
-        return "Key-Value pair added: " + message.getKey() + " -> " + message.getValue();
+    @Autowired
+    private SimpMessagingTemplate simpMessagingTemplate; // for WebSocket broadcasting
+
+    private static final String TOPIC = "kv-topic";
+
+    // ------------------------
+    // WebSocket endpoint: broadcast to all clients and send to Kafka
+    // ------------------------
+    @MessageMapping("/add") // frontend sends to /app/add
+    public void handleKeyValue(KeyValueMessage msg) {
+        String kvString = msg.getKey() + ":" + msg.getValue();
+
+        // 1️⃣ Broadcast to all WebSocket clients
+        simpMessagingTemplate.convertAndSend("/topic/kv-updates",
+                "Frontend received: " + kvString);
+
+        // 2️⃣ Send to Kafka for redis_service
+        kafkaTemplate.send(TOPIC, kvString);
+
+        // 3️⃣ Print in frontend console
+        System.out.println("Frontend received: " + kvString);
     }
 }
