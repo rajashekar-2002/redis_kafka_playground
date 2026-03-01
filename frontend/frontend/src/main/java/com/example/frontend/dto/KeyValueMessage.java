@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class KeyValueMessage {
+    private String operation; // e.g., "SET", "GET", "DEL"
     private String key;
-    private String value;
+    private String value; // optional for GET/DEL
 }

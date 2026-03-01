@@ -83,7 +83,11 @@
             if (!key || !value) { alert("Enter both key and value"); return; }
 
             // Send to backend WebSocket (/app/add)
-            stompClient.send("/app/add", {}, JSON.stringify({ key: key, value: value }));
+            stompClient.send("/app/add", {}, JSON.stringify({
+                operation: "SET",
+                key: document.getElementById('kvKey').value,
+                value: document.getElementById('kvValue').value
+            }));
 
             // Clear input
             document.getElementById('kvKey').value = '';

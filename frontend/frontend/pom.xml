@@ -44,6 +44,12 @@
 			<artifactId>spring-boot-starter-thymeleaf</artifactId>
 		</dependency>
 
+
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+		</dependency>
+
 		<!-- WebSocket with STOMP support -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

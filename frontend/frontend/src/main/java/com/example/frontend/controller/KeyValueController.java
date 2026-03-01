@@ -1,6 +1,7 @@
 package com.example.frontend.controller;
 
 import com.example.frontend.dto.KeyValueMessage;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -16,23 +17,31 @@ public class KeyValueController {
     @Autowired
     private SimpMessagingTemplate simpMessagingTemplate; // for WebSocket broadcasting
 
+    @Autowired
+    private ObjectMapper objectMapper; // ✅ Autowired ObjectMapper
+
     private static final String TOPIC = "kv-topic";
 
     // ------------------------
     // WebSocket endpoint: broadcast to all clients and send to Kafka
     // ------------------------
-    @MessageMapping("/add") // frontend sends to /app/add
+    @MessageMapping("/add")
     public void handleKeyValue(KeyValueMessage msg) {
-        String kvString = msg.getKey() + ":" + msg.getValue();
+        try {
+            // Serialize to JSON
+            String jsonMessage = objectMapper.writeValueAsString(msg);
 
-        // 2️⃣ Send to Kafka for redis_service
-        kafkaTemplate.send(TOPIC, kvString);
+            // Send to Kafka
+            kafkaTemplate.send(TOPIC, jsonMessage);
 
-        // 1️⃣ Broadcast to all WebSocket clients
-        simpMessagingTemplate.convertAndSend("/topic/kv-updates",
-                "Frontend received: " + kvString);
+            // Broadcast ACK
+            simpMessagingTemplate.convertAndSend("/topic/kv-updates",
+                    "Frontend received: " + jsonMessage);
 
-        // 3️⃣ Print in frontend console
-        System.out.println("Frontend received: " + kvString);
+            System.out.println("Frontend received: " + jsonMessage);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
